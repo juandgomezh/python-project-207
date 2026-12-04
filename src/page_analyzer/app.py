@@ -1,6 +1,14 @@
+import os
+
+from dotenv import load_dotenv
 from flask import Flask
 
+load_dotenv()
+
 app = Flask(__name__)
+
+# lectura de la variable de entorno SECRET_KEY
+app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
 
 
 @app.route("/")
