@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Analizador de páginas</title>
+    <link
+      href="{{ url_for('static', filename='css/main.css') }}"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <nav class="flex gap-4 bg-gray-900 p-4 text-white">
+      <a href="/">Analizador de páginas</a>
+      <a href="/urls">Sitios</a>
+    </nav>
+
+    {% for message in get_flashed_messages() %}
+      <div role="alert" class="m-4 rounded bg-blue-100 p-3">{{ message }}</div>
+    {% endfor %}
+
+    {% block content %}{% endblock %}
+  </body>
+</html>
