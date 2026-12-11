@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1 class="m-4 text-2xl font-bold">Sitio: {{ url.name }}</h1>
+  <table data-test="url" class="m-4 w-full max-w-3xl border border-gray-300">
+    <tbody>
+      <tr class="border-b">
+        <th class="p-2 text-left">ID</th>
+        <td class="p-2">{{ url.id }}</td>
+      </tr>
+      <tr class="border-b">
+        <th class="p-2 text-left">Nombre</th>
+        <td class="p-2">{{ url.name }}</td>
+      </tr>
+      <tr>
+        <th class="p-2 text-left">Fecha de creación</th>
+        <td class="p-2">{{ url.created_at }}</td>
+      </tr>
+    </tbody>
+  </table>
+{% endblock %}
