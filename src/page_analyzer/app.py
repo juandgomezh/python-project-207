@@ -1,6 +1,8 @@
 import os
+from urllib.parse import urlparse
 
 import psycopg
+import validators
 from dotenv import load_dotenv
 from flask import (
     Flask,
@@ -21,6 +23,7 @@ app = Flask(__name__)
 app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
 app.config["DATABASE_URL"] = os.getenv("DATABASE_URL")
 
+
 def get_connection():
     return psycopg.connect(app.config["DATABASE_URL"], row_factory=dict_row)
 
@@ -39,11 +42,27 @@ def urls_index():
 
 @app.post("/urls")
 def urls_create():
-    name = request.form["url"]
+    url = request.form["url"]
+
+    if not validators.url(url) or len(url) > 255:
+        flash("URL no válido", "danger")
+        return render_template("index.html"), 422
+
+    parsed = urlparse(url)
+    name = f"{parsed.scheme}://{parsed.netloc}"
+
     with get_connection() as conn:
+        existing = conn.execute(
+            "SELECT id FROM urls WHERE name = %s", (name,)
+        ).fetchone()
+        if existing:
+            flash("La página ya existe", "info")
+            return redirect(url_for("url_show", id=existing["id"]))
+
         row = conn.execute(
             "INSERT INTO urls (name) VALUES (%s) RETURNING id", (name,)
         ).fetchone()
+
     flash("La página se agregó correctamente", "success")
     return redirect(url_for("url_show", id=row["id"]))
 
