@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block content %}
-  <form method="post" action="/urls" class="m-4">
+  <form method="post" action="{{ url_for('urls_create') }}" class="m-4">
     <input type="text" name="url" placeholder="https://www.test.com" />
     <input type="submit" value="Verificar" />
   </form>

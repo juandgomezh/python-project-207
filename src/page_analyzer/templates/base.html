@@ -10,8 +10,8 @@
   </head>
   <body>
     <nav class="flex gap-4 bg-gray-900 p-4 text-white">
-      <a href="/">Analizador de páginas</a>
-      <a href="/urls">Sitios</a>
+      <a href="{{ url_for('index') }}">Analizador de páginas</a>
+      <a href="{{ url_for('urls_index') }}">Sitios</a>
     </nav>
 
     {% for message in get_flashed_messages() %}
