@@ -74,3 +74,19 @@ def url_show(id):
     if url is None:
         abort(404)
     return render_template("url.html", url=url)
+
+@app.post("/urls/<int:id>/checks")
+def url_checks_create(id):
+    with get_connection() as conn:
+        url = conn.execute("SELECT id FROM urls WHERE id = %s", (id,)).fetchone()
+        if url is None:
+            abort(404)
+
+        try:
+            conn.execute("INSERT INTO url_checks (url_id) VALUES (%s)", (id,))
+        except psycopg.Error:
+            flash("Ocurrió un error durante la verificación", "danger")
+        else:
+            flash("La página fue verificada correctamente", "success")
+
+    return redirect(url_for("url_show", id=id))
