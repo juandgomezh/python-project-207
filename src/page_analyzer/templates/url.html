@@ -30,6 +30,10 @@
     <thead>
       <tr class="border-b bg-gray-100">
         <th class="p-2 text-left">ID</th>
+        <th class="p-2 text-left">Código de respuesta</th>
+        <th class="p-2 text-left">h1</th>
+        <th class="p-2 text-left">title</th>
+        <th class="p-2 text-left">description</th>
         <th class="p-2 text-left">Fecha de creación</th>
       </tr>
     </thead>
@@ -37,6 +41,10 @@
       {% for check in checks %}
         <tr class="border-b">
           <td class="p-2">{{ check.id }}</td>
+          <td class="p-2">{{ check.status_code or "" }}</td>
+          <td class="p-2">{{ check.h1 or "" }}</td>
+          <td class="p-2">{{ check.title or "" }}</td>
+          <td class="p-2">{{ check.description or "" }}</td>
           <td class="p-2">{{ check.created_at }}</td>
         </tr>
       {% endfor %}

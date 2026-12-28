@@ -2,6 +2,7 @@ import os
 from urllib.parse import urlparse
 
 import psycopg
+import requests
 import validators
 from dotenv import load_dotenv
 from flask import (
@@ -90,15 +91,21 @@ def url_show(id):
 @app.post("/urls/<int:id>/checks")
 def url_checks_create(id):
     with get_connection() as conn:
-        url = conn.execute("SELECT id FROM urls WHERE id = %s", (id,)).fetchone()
-        if url is None:
-            abort(404)
+        url = conn.execute("SELECT * FROM urls WHERE id = %s", (id,)).fetchone()
+    if url is None:
+        abort(404)
 
-        try:
-            conn.execute("INSERT INTO url_checks (url_id) VALUES (%s)", (id,))
-        except psycopg.Error:
-            flash("Ocurrió un error durante la verificación", "danger")
-        else:
-            flash("La página fue verificada correctamente", "success")
+    try:
+        response = requests.get(url["name"], timeout=10)
+        response.raise_for_status()
+    except requests.RequestException:
+        flash("Ocurrió un error durante la verificación", "danger")
+        return redirect(url_for("url_show", id=id))
 
+    with get_connection() as conn:
+        conn.execute(
+            "INSERT INTO url_checks (url_id, status_code) VALUES (%s, %s)",
+            (id, response.status_code),
+        )
+    flash("La página fue verificada correctamente", "success")
     return redirect(url_for("url_show", id=id))
