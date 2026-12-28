@@ -71,9 +71,13 @@ def urls_create():
 def url_show(id):
     with get_connection() as conn:
         url = conn.execute("SELECT * FROM urls WHERE id = %s", (id,)).fetchone()
-    if url is None:
-        abort(404)
-    return render_template("url.html", url=url)
+        if url is None:
+            abort(404)
+        checks = conn.execute(
+            "SELECT * FROM url_checks WHERE url_id = %s ORDER BY id DESC", (id,)
+        ).fetchall()
+    return render_template("url.html", url=url, checks=checks)
+
 
 @app.post("/urls/<int:id>/checks")
 def url_checks_create(id):

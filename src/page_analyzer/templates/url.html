@@ -17,4 +17,29 @@
       </tr>
     </tbody>
   </table>
+  <form method="post" action="{{ url_for('url_checks_create', id=url.id) }}" class="m-4">
+    <input
+      type="submit"
+      value="Iniciar verificación"
+      class="cursor-pointer rounded bg-blue-600 px-4 py-2 text-white"
+    />
+  </form>
+
+  <h2 class="m-4 text-xl font-bold">Verificaciones</h2>
+  <table data-test="checks" class="m-4 w-full max-w-3xl border border-gray-300">
+    <thead>
+      <tr class="border-b bg-gray-100">
+        <th class="p-2 text-left">ID</th>
+        <th class="p-2 text-left">Fecha de creación</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for check in checks %}
+        <tr class="border-b">
+          <td class="p-2">{{ check.id }}</td>
+          <td class="p-2">{{ check.created_at }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
 {% endblock %}
