@@ -36,7 +36,15 @@ def index():
 @app.get("/urls")
 def urls_index():
     with get_connection() as conn:
-        urls = conn.execute("SELECT * FROM urls ORDER BY id DESC").fetchall()
+        urls = conn.execute(
+            """
+            SELECT urls.id, urls.name, MAX(url_checks.created_at) AS last_check
+            FROM urls
+            LEFT JOIN url_checks ON url_checks.url_id = urls.id
+            GROUP BY urls.id
+            ORDER BY urls.id DESC
+            """
+        ).fetchall()
     return render_template("urls.html", urls=urls)
 
 
