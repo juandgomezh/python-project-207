@@ -4,6 +4,7 @@ from urllib.parse import urlparse
 import psycopg
 import requests
 import validators
+from bs4 import BeautifulSoup
 from dotenv import load_dotenv
 from flask import (
     Flask,
@@ -27,6 +28,24 @@ app.config["DATABASE_URL"] = os.getenv("DATABASE_URL")
 
 def get_connection():
     return psycopg.connect(app.config["DATABASE_URL"], row_factory=dict_row)
+
+
+def shorten(text):
+    if text is None or len(text) <= 200:
+        return text
+    return text[:200] + "..."
+
+
+def parse_page(html):
+    soup = BeautifulSoup(html, "html.parser")
+    h1 = soup.find("h1")
+    title = soup.find("title")
+    meta = soup.find("meta", attrs={"name": "description"})
+    return {
+        "h1": shorten(h1.get_text(strip=True)) if h1 else None,
+        "title": shorten(title.get_text(strip=True)) if title else None,
+        "description": shorten(meta.get("content")) if meta else None,
+    }
 
 
 @app.route("/")
@@ -102,10 +121,21 @@ def url_checks_create(id):
         flash("Ocurrió un error durante la verificación", "danger")
         return redirect(url_for("url_show", id=id))
 
+    page = parse_page(response.content)
+
     with get_connection() as conn:
         conn.execute(
-            "INSERT INTO url_checks (url_id, status_code) VALUES (%s, %s)",
-            (id, response.status_code),
+            """
+            INSERT INTO url_checks (url_id, status_code, h1, title, description)
+            VALUES (%s, %s, %s, %s, %s)
+            """,
+            (
+                id,
+                response.status_code,
+                page["h1"],
+                page["title"],
+                page["description"],
+            ),
         )
     flash("La página fue verificada correctamente", "success")
     return redirect(url_for("url_show", id=id))
