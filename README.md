@@ -48,13 +48,18 @@ export DATABASE_URL=postgresql://usuario:clave@localhost:5432/analizador
 make init-db
 ```
 
-## Uso
+## Comandos
 
 ```bash
 make dev    # desarrollo, http://localhost:5000
 make start  # gunicorn, http://localhost:8000
 make lint   # revisión de estilo
 ```
+
+## Pasos de uso
+1. Escriba una URL en la página principal y pulse "Verificar".
+2. En la página del sitio, pulse "Iniciar verificación".
+3. Consulte el código de respuesta, h1, title y description.
 
 ---
 
