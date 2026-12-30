@@ -8,22 +8,53 @@ También aprenderás a usar integración continua (CI), como en los proyectos pr
 Proyecto de aprendizaje de Códica: https://app.codica.la/programs/python
 Así debería funcionar: https://files.hexlet.app/a/rldh42
 
+## Demo
+
+https://python-project-207-oiz0.onrender.com
+
+La primera carga puede tardar unos segundos (plan gratuito de Render).
+
 ## Stack
 
-- Python
+Python 3.14, Flask, PostgreSQL, psycopg, BeautifulSoup, Tailwind CSS, Docker
 
 ## Instalación
 
-<!-- Describa la instalación: clonación, dependencias, variables de entorno -->
+0. Requisitos: Python 3.14, uv, Node.js con npm, PostgreSQL y `psql`.
 
 ```bash
 git clone https://github.com/juandgomezh/python-project-207.git
 cd python-project-207
+make setup
+```
+
+1. Crear un archivo `.env` en la raíz:
+
+```
+SECRET_KEY=una-clave-secreta
+DATABASE_URL=postgresql://usuario:clave@localhost:5432/analizador
+```
+
+2. Crear la bd de datos:
+
+```
+createdb -h localhost -U usuario analizador
+```
+
+3. Crear las tablas (`make init-db` no lee `.env`, por eso se exporta la variable):
+
+```bash
+export DATABASE_URL=postgresql://usuario:clave@localhost:5432/analizador
+make init-db
 ```
 
 ## Uso
 
-<!-- Agregue ejemplos de ejecución y una grabación de asciinema: esto es lo que miran los empleadores -->
+```bash
+make dev    # desarrollo, http://localhost:5000
+make start  # gunicorn, http://localhost:8000
+make lint   # revisión de estilo
+```
 
 ---
 
