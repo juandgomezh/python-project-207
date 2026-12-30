@@ -2,11 +2,9 @@
 
 [![hexlet-check](https://github.com/juandgomezh/python-project-207/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/juandgomezh/python-project-207/actions)
 
-En este proyecto vas a crear una app web real que analiza páginas, guarda los resultados en una base de datos y se publica en línea.
-También aprenderás a usar integración continua (CI), como en los proyectos profesionales.
+Aplicación web para analizar páginas. La cual permite registrar sitios, verificarlos si responden y consultar el historial de verificaciones, con su respectivo código de respuesta, h1, title y description de cada una.
 
-Proyecto de aprendizaje de Códica: https://app.codica.la/programs/python
-Así debería funcionar: https://files.hexlet.app/a/rldh42
+Está hecha con Flask y PostgreSQL, y desplegada en Render con Docker.
 
 ## Demo
 
