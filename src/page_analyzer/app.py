@@ -1,10 +1,7 @@
 import os
-from urllib.parse import urlparse
 
 import psycopg
 import requests
-import validators
-from bs4 import BeautifulSoup
 from dotenv import load_dotenv
 from flask import (
     Flask,
@@ -17,6 +14,9 @@ from flask import (
 )
 from psycopg.rows import dict_row
 
+from page_analyzer.parser import parse_page
+from page_analyzer.urls import is_valid_url, normalize_url
+
 load_dotenv()
 
 app = Flask(__name__)
@@ -28,24 +28,6 @@ app.config["DATABASE_URL"] = os.getenv("DATABASE_URL")
 
 def get_connection():
     return psycopg.connect(app.config["DATABASE_URL"], row_factory=dict_row)
-
-
-def shorten(text):
-    if text is None or len(text) <= 200:
-        return text
-    return text[:200] + "..."
-
-
-def parse_page(html):
-    soup = BeautifulSoup(html, "html.parser")
-    h1 = soup.find("h1")
-    title = soup.find("title")
-    meta = soup.find("meta", attrs={"name": "description"})
-    return {
-        "h1": shorten(h1.get_text(strip=True)) if h1 else None,
-        "title": shorten(title.get_text(strip=True)) if title else None,
-        "description": shorten(meta.get("content")) if meta else None,
-    }
 
 
 @app.route("/")
@@ -75,12 +57,11 @@ def urls_index():
 def urls_create():
     url = request.form["url"]
 
-    if not validators.url(url) or len(url) > 255:
+    if not is_valid_url(url):
         flash("URL no válido", "danger")
         return render_template("index.html"), 422
 
-    parsed = urlparse(url)
-    name = f"{parsed.scheme}://{parsed.netloc}"
+    name = normalize_url(url)
 
     with get_connection() as conn:
         existing = conn.execute(
