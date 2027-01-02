@@ -1,6 +1,5 @@
 import os
 
-import psycopg
 import requests
 from dotenv import load_dotenv
 from flask import (
@@ -12,8 +11,8 @@ from flask import (
     request,
     url_for,
 )
-from psycopg.rows import dict_row
 
+from page_analyzer import db
 from page_analyzer.parser import parse_page
 from page_analyzer.urls import is_valid_url, normalize_url
 
@@ -26,8 +25,14 @@ app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
 app.config["DATABASE_URL"] = os.getenv("DATABASE_URL")
 
 
-def get_connection():
-    return psycopg.connect(app.config["DATABASE_URL"], row_factory=dict_row)
+@app.errorhandler(404)
+def page_not_found(error):
+    return render_template("404.html"), 404
+
+
+@app.errorhandler(500)
+def internal_error(error):
+    return render_template("500.html"), 500
 
 
 @app.route("/")
@@ -37,20 +42,7 @@ def index():
 
 @app.get("/urls")
 def urls_index():
-    with get_connection() as conn:
-        urls = conn.execute(
-            """
-            SELECT DISTINCT ON (urls.id)
-                urls.id,
-                urls.name,
-                url_checks.created_at AS last_check,
-                url_checks.status_code
-            FROM urls
-            LEFT JOIN url_checks ON url_checks.url_id = urls.id
-            ORDER BY urls.id DESC, url_checks.id DESC
-            """
-        ).fetchall()
-    return render_template("urls.html", urls=urls)
+    return render_template("urls.html", urls=db.get_urls())
 
 
 @app.post("/urls")
@@ -62,39 +54,27 @@ def urls_create():
         return render_template("index.html"), 422
 
     name = normalize_url(url)
+    existing = db.get_url_by_name(name)
+    if existing:
+        flash("La página ya existe", "info")
+        return redirect(url_for("url_show", id=existing["id"]))
 
-    with get_connection() as conn:
-        existing = conn.execute(
-            "SELECT id FROM urls WHERE name = %s", (name,)
-        ).fetchone()
-        if existing:
-            flash("La página ya existe", "info")
-            return redirect(url_for("url_show", id=existing["id"]))
-
-        row = conn.execute(
-            "INSERT INTO urls (name) VALUES (%s) RETURNING id", (name,)
-        ).fetchone()
-
+    url_id = db.create_url(name)
     flash("La página se agregó correctamente", "success")
-    return redirect(url_for("url_show", id=row["id"]))
+    return redirect(url_for("url_show", id=url_id))
 
 
 @app.get("/urls/<int:id>")
 def url_show(id):
-    with get_connection() as conn:
-        url = conn.execute("SELECT * FROM urls WHERE id = %s", (id,)).fetchone()
-        if url is None:
-            abort(404)
-        checks = conn.execute(
-            "SELECT * FROM url_checks WHERE url_id = %s ORDER BY id DESC", (id,)
-        ).fetchall()
-    return render_template("url.html", url=url, checks=checks)
+    url = db.get_url(id)
+    if url is None:
+        abort(404)
+    return render_template("url.html", url=url, checks=db.get_checks(id))
 
 
 @app.post("/urls/<int:id>/checks")
 def url_checks_create(id):
-    with get_connection() as conn:
-        url = conn.execute("SELECT * FROM urls WHERE id = %s", (id,)).fetchone()
+    url = db.get_url(id)
     if url is None:
         abort(404)
 
@@ -102,24 +82,10 @@ def url_checks_create(id):
         response = requests.get(url["name"], timeout=10)
         response.raise_for_status()
     except requests.RequestException:
+        app.logger.exception("Error al verificar %s", url["name"])
         flash("Ocurrió un error durante la verificación", "danger")
         return redirect(url_for("url_show", id=id))
 
-    page = parse_page(response.content)
-
-    with get_connection() as conn:
-        conn.execute(
-            """
-            INSERT INTO url_checks (url_id, status_code, h1, title, description)
-            VALUES (%s, %s, %s, %s, %s)
-            """,
-            (
-                id,
-                response.status_code,
-                page["h1"],
-                page["title"],
-                page["description"],
-            ),
-        )
+    db.create_check(id, response.status_code, parse_page(response.content))
     flash("La página fue verificada correctamente", "success")
     return redirect(url_for("url_show", id=id))

@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1 class="m-4 text-2xl font-bold">Error interno del servidor</h1>
+  <p class="m-4">Ocurrió un error inesperado. Intente de nuevo más tarde.</p>
+  <a href="{{ url_for('index') }}" class="m-4 text-blue-600 hover:underline">Volver al inicio</a>
+{% endblock %}
