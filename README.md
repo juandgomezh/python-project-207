@@ -28,6 +28,12 @@ make setup
 
 1. Crear un archivo `.env` en la raíz:
 
+```bash
+cp .env.example .env
+```
+
+Ejemplo de valores:
+
 ```
 SECRET_KEY=una-clave-secreta
 DATABASE_URL=postgresql://usuario:clave@localhost:5432/analizador
